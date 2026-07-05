@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fluxio — Interface Praticien</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+/* ═══════════════════════════════════════
+   FLUXIO V3 — PALETTE OFFICIELLE
+   Navy   : #1E1E49
+   Teal   : #4CCEC0
+   Jaune  : #F6EEA0
+   Blanc  : #FFFFFF
+   Fond   : #F0FFFE / #F4F6F8
+═══════════════════════════════════════ */
+:root {
+  --navy:          #1E1E49;
+  --navy2:         #16163A;
+  --navy-light:    rgba(30,30,73,.08);
+  --teal:          #4CCEC0;
+  --teal2:         #3AB8AB;
+  --teal3:         #2A9E92;
+  --teal-light:    #E0FAF7;
+  --teal-mid:      #B2EDE8;
+  --yellow:        #F6EEA0;
+  --yellow2:       #EDE080;
+  --yellow-light:  #FDFBE8;
+  --red:           #E74C3C;
+  --red-light:     #FDECEA;
+  --orange:        #F5A623;
+  --orange-light:  #FFF4E0;
+  --green:         #2ECC71;
+  --green-light:   #E8F8F0;
+  --gray-50:       #F8F9FC;
+  --gray-100:      #F1F3F9;
+  --gray-200:      #E4E7F0;
+  --gray-300:      #CDD2E0;
+  --gray-500:      #8B93A8;
+  --gray-700:      #4A5162;
+  --text:          #1A1D2E;
+  --text-muted:    #6B7280;
+  --white:         #FFFFFF;
+  --sidebar-w:     220px;
+  --r-sm:  6px;
+  --r-md:  10px;
+  --r-lg:  14px;
+  --r-xl:  20px;
+  --sh-sm: 0 1px 4px rgba(30,30,73,.07), 0 1px 2px rgba(0,0,0,.04);
+  --sh-md: 0 4px 16px rgba(30,30,73,.1), 0 2px 6px rgba(0,0,0,.05);
+  --sh-lg: 0 8px 32px rgba(30,30,73,.14), 0 4px 12px rgba(0,0,0,.07);
+  --tr:    all .2s cubic-bezier(.4,0,.2,1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; font-family: 'Inter', system-ui, sans-serif; }
+body { background: #F0FFFE; color: var(--text); font-size: 13px; line-height: 1.5; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--teal-mid); border-radius: 4px; }
+
+/* ══ LAYOUT ══ */
+.app { display: flex; height: 100vh; }
+
+/* ══ SIDEBAR ══ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--navy);
+  display: flex; flex-direction: column; flex-shrink: 0;
+  position: relative; overflow: hidden;
+}
+.sidebar::before {
+  content: '';
+  position: absolute; top: -80px; right: -80px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(76,206,192,.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.sidebar::after {
+  content: '';
+  position: absolute; bottom: -60px; left: -60px;
+  width: 160px; height: 160px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(76,206,192,.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Logo dans sidebar */
+.sidebar-logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-wrap { display: flex; align-items: center; gap: 9px; }
+.logo-icon-box {
+  width: 36px; height: 36px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.logo-wordmark { color: #fff; font-size: 19px; font-weight: 700; letter-spacing: -.4px; }
+
+.sidebar-nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.nav-section {
+  font-size: 9.5px; font-weight: 700; letter-spacing: 1.3px;
+  text-transform: uppercase; color: rgba(255,255,255,.25);
+  padding: 12px 10px 4px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--r-md);
+  color: rgba(255,255,255,.58); cursor: pointer;
+  transition: var(--tr); font-size: 13px; font-weight: 500;
+  margin-bottom: 2px; position: relative; border: none;
+  background: transparent; width: 100%; text-align: left;
+  font-family: inherit;
+}
+.nav-item:hover { background: rgba(255,255,255,.07); color: rgba(255,255,255,.9); }
+.nav-item.active {
+  background: rgba(76,206,192,.14);
+  color: var(--teal);
+  box-shadow: inset 0 0 0 1px rgba(76,206,192,.3);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute; left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 55%;
+  background: var(--teal); border-radius: 0 3px 3px 0;
+}
+.nav-item i { font-size: 17px; width: 20px; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; background: var(--red); color: #fff;
+  font-size: 10px; font-weight: 700;
+  padding: 1px 6px; border-radius: 20px; line-height: 1.6;
+}
+.sidebar-footer {
+  padding: 14px 14px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  display: flex; align-items: center; gap: 10px;
+}
+.user-av {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), var(--teal3));
+  display: flex; align-items: center; justify-content: center;
+  color: var(--navy); font-weight: 800; font-size: 12px; flex-shrink: 0;
+}
+.user-name { color: #fff; font-size: 12.5px; font-weight: 600; }
+.user-role { color: rgba(255,255,255,.38); font-size: 10.5px; }
+.user-chevron { margin-left: auto; color: rgba(255,255,255,.25); font-size: 14px; cursor: pointer; }
+
+/* ══ MAIN ══ */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+
+/* ══ TOPBAR ══ */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 0 24px; height: 58px;
+  display: flex; align-items: center; gap: 16px;
+  flex-shrink: 0; box-shadow: var(--sh-sm);
+}
+.topbar-title { font-size: 17px; font-weight: 700; color: var(--navy); }
+.topbar-sub { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+.topbar-left { flex: 1; }
+.connectors { display: flex; align-items: center; gap: 10px; }
+.conn-badge {
+  display: flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 20px;
+  background: var(--gray-100); font-size: 11px; font-weight: 500; color: var(--gray-700);
+  border: 1px solid var(--gray-200);
+}
+.conn-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.conn-dot.on  { background: var(--green); box-shadow: 0 0 0 2px rgba(46,204,113,.2); }
+.conn-dot.off { background: var(--gray-300); }
+.topbar-actions { display: flex; gap: 8px; margin-left: 8px; }
+
+/* ══ BOUTONS ══ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--r-md);
+  font-size: 12.5px; font-weight: 600; cursor: pointer;
+  border: none; transition: var(--tr); line-height: 1; font-family: inherit;
+}
+.btn i { font-size: 15px; }
+
+/* Bouton principal = teal Fluxio */
+.btn-primary {
+  background: var(--teal);
+  color: var(--navy);
+  box-shadow: 0 2px 8px rgba(76,206,192,.4);
+}
+.btn-primary:hover {
+  background: var(--teal2);
+  box-shadow: 0 4px 14px rgba(76,206,192,.5);
+  transform: translateY(-1px);
+}
+.btn-primary:active { transform: translateY(0); }
+
+/* Bouton navy (action secondaire forte) */
+.btn-navy {
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(30,30,73,.25);
+}
+.btn-navy:hover { background: var(--navy2); transform: translateY(-1px); }
+
+.btn-outline {
+  background: var(--white); color: var(--gray-700);
+  border: 1px solid var(--gray-200); box-shadow: var(--sh-sm);
+}
+.btn-outline:hover { background: var(--gray-50); border-color: var(--gray-300); }
+
+.btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--gray-200); }
+.btn-ghost:hover { background: var(--gray-100); color: var(--text); }
+
+.btn-danger { background: var(--red-light); color: var(--red); border: 1px solid rgba(231,76,60,.2); }
+.btn-danger:hover { background: #fbd5d1; }
+
+.btn-yellow { background: var(--yellow); color: var(--navy); border: 1px solid var(--yellow2); }
+.btn-yellow:hover { background: var(--yellow2); }
+
+.btn-sm  { padding: 5px 10px; font-size: 11.5px; }
+.btn-lg  { padding: 10px 20px; font-size: 14px; }
+
+/* ══ CONTENT ══ */
+.content {
+  flex: 1; overflow-y: auto; padding: 20px 24px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+/* ══ CARDS ══ */
+.card {
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+}
+.card-header {
+  padding: 13px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--gray-100);
+}
+.card-title {
+  font-size: 13.5px; font-weight: 700; color: var(--navy);
+  display: flex; align-items: center; gap: 7px;
+}
+.card-title i { font-size: 16px; color: var(--teal); }
+.card-body { padding: 16px 18px; }
+.section-link { font-size: 11.5px; color: var(--teal3); font-weight: 600; cursor: pointer; }
+.section-link:hover { text-decoration: underline; }
+
+/* ══ BANDEAU RETARD ══ */
+.delay-banner {
+  border-radius: var(--r-lg); padding: 16px 20px;
+  display: flex; align-items: center; gap: 16px;
+  border: 1px solid; position: relative; overflow: hidden;
+}
+.delay-banner.ok    { background: var(--teal-light); border-color: var(--teal-mid); }
+.delay-banner.warn  { background: var(--yellow-light); border-color: var(--yellow2); }
+.delay-banner.alert { background: var(--red-light); border-color: rgba(231,76,60,.3); }
+
+.delay-icon {
+  width: 46px; height: 46px; border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 22px;
+}
+.delay-banner.ok    .delay-icon { background: rgba(76,206,192,.2); }
+.delay-banner.warn  .delay-icon { background: rgba(246,238,160,.5); }
+.delay-banner.alert .delay-icon { background: rgba(231,76,60,.12); }
+
+.delay-info { flex: 1; }
+.delay-title { font-size: 15px; font-weight: 700; }
+.delay-banner.ok    .delay-title { color: var(--navy); }
+.delay-banner.warn  .delay-title { color: #6b5800; }
+.delay-banner.alert .delay-title { color: #9b2c2c; }
+.delay-sub { font-size: 11.5px; margin-top: 2px; opacity: .75; }
+.delay-banner.ok    .delay-sub { color: var(--teal3); }
+.delay-banner.warn  .delay-sub { color: #8a6a00; }
+.delay-banner.alert .delay-sub { color: #9b2c2c; }
+
+.delay-counter { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.delay-mins-display {
+  text-align: center;
+  background: rgba(255,255,255,.75);
+  border-radius: var(--r-md);
+  padding: 8px 16px;
+  backdrop-filter: blur(4px);
+}
+.delay-mins-num { font-size: 32px; font-weight: 800; line-height: 1; }
+.delay-banner.ok    .delay-mins-num { color: var(--teal3); }
+.delay-banner.warn  .delay-mins-num { color: #b08000; }
+.delay-banner.alert .delay-mins-num { color: var(--red); }
+.delay-mins-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; opacity: .65; }
+
+.delay-controls { display: flex; flex-direction: column; gap: 5px; }
+.delay-ctrl-row { display: flex; gap: 5px; }
+.d-btn {
+  width: 34px; height: 28px; border-radius: var(--r-sm);
+  border: 1px solid rgba(0,0,0,.1); background: rgba(255,255,255,.8);
+  cursor: pointer; font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--gray-700); transition: var(--tr); font-family: inherit;
+}
+.d-btn:hover { background: var(--white); box-shadow: var(--sh-sm); transform: scale(1.06); }
+.d-btn.minus { color: var(--red); }
+.d-btn.plus  { color: var(--teal3); }
+.d-btn.reset { font-size: 10px; width: 100%; letter-spacing: .2px; }
+
+/* ══ KPIs ══ */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi-card {
+  background: var(--white); border: 1px solid var(--gray-200);
+  border-radius: var(--r-lg); padding: 14px 16px;
+  box-shadow: var(--sh-sm); transition: var(--tr); cursor: default;
+}
+.kpi-card:hover { box-shadow: var(--sh-md); transform: translateY(-1px); }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.kpi-icon {
+  width: 36px; height: 36px; border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+}
+.kpi-icon i { font-size: 18px; }
+.kpi-icon.teal   { background: var(--teal-light); }
+.kpi-icon.teal i { color: var(--teal3); }
+.kpi-icon.navy   { background: var(--navy-light); }
+.kpi-icon.navy i { color: var(--navy); }
+.kpi-icon.yellow   { background: var(--yellow-light); border: 1px solid var(--yellow2); }
+.kpi-icon.yellow i { color: #8a6a00; }
+.kpi-icon.green   { background: var(--green-light); }
+.kpi-icon.green i { color: #1a9e5c; }
+.kpi-badge {
+  font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px;
+}
+.kpi-badge.up      { background: var(--green-light); color: #1a9e5c; }
+.kpi-badge.down    { background: var(--red-light); color: var(--red); }
+.kpi-badge.neutral { background: var(--gray-100); color: var(--gray-500); }
+.kpi-num   { font-size: 24px; font-weight: 800; color: var(--navy); line-height: 1; }
+.kpi-label { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-weight: 500; }
+
+/* ══ PATIENTS ══ */
+.patients-list { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; }
+.patient-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px; border-radius: var(--r-md);
+  border: 1px solid var(--gray-100); background: var(--gray-50);
+  transition: var(--tr); cursor: default;
+}
+.patient-row:hover   { border-color: var(--teal-mid); background: var(--teal-light); }
+.patient-row.current { border-color: var(--teal-mid); background: var(--teal-light); }
+.p-av {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12px; flex-shrink: 0;
+}
+.p-av.navy   { background: var(--navy); color: var(--teal); }
+.p-av.teal   { background: var(--teal); color: var(--navy); }
+.p-av.yellow { background: var(--yellow); color: var(--navy); }
+.p-av.gray   { background: var(--gray-200); color: var(--gray-700); }
+
+.p-info { flex: 1; min-width: 0; }
+.p-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.p-type { font-size: 11px; color: var(--text-muted); }
+.p-meta { display: flex; gap: 10px; margin-top: 2px; }
+.p-meta span { font-size: 10.5px; color: var(--text-muted); display: flex; align-items: center; gap: 3px; }
+.p-meta i { font-size: 11px; }
+
+.status-pill {
+  display: flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.sp-encours { background: var(--teal-light); color: var(--teal3); }
+.sp-suivant { background: var(--navy-light); color: var(--navy); }
+.sp-attente { background: var(--orange-light); color: var(--orange); }
+.sp-attente  { background: var(--yellow-light); color: #8a6a00; border: 1px solid var(--yellow2); }
+.sp-done    { background: var(--gray-100); color: var(--gray-500); }
+.sp-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.p-time { font-size: 12px; font-weight: 600; color: var(--text-muted); min-width: 40px; text-align: right; }
+
+/* ══ NOTIF RAPIDE ══ */
+.notif-quick {
+  background: linear-gradient(135deg, var(--teal-light), #F0FFFE);
+  border: 1px solid var(--teal-mid); border-radius: var(--r-lg);
+  padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+}
+.notif-quick-icon {
+  width: 44px; height: 44px; background: var(--teal);
+  border-radius: var(--r-md); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; box-shadow: 0 3px 10px rgba(76,206,192,.4);
+}
+.notif-quick-icon i { font-size: 20px; color: var(--navy); }
+.notif-quick-title { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+.notif-quick-sub   { font-size: 11.5px; color: var(--teal3); margin-top: 2px; }
+.notif-sent { display: none; }
+.notif-sent.show { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--green); margin-top: 4px; }
+
+/* ══ PLANNING ══ */
+.planning-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 18px; border-bottom: 1px solid var(--gray-100);
+  transition: var(--tr);
+}
+.planning-row:last-child { border-bottom: none; }
+.planning-row:hover { background: var(--gray-50); }
+.planning-row.active-row { background: var(--teal-light); }
+.p-time-col { width: 42px; font-size: 12px; font-weight: 600; color: var(--text-muted); flex-shrink: 0; }
+.p-time-col.now { color: var(--teal3); font-weight: 700; }
+.pl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.pl-dot.done     { background: var(--gray-300); }
+.pl-dot.current  { background: var(--teal); box-shadow: 0 0 0 3px rgba(76,206,192,.25); }
+.pl-dot.upcoming { background: var(--gray-200); border: 2px solid var(--gray-300); }
+.p-plan-info { flex: 1; }
+.p-plan-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.p-plan-act  { font-size: 10.5px; color: var(--text-muted); }
+.delay-tag { padding: 2px 8px; border-radius: 12px; font-size: 10.5px; font-weight: 700; flex-shrink: 0; }
+.dt-orange { background: var(--orange-light); color: var(--orange); }
+.dt-none   { visibility: hidden; }
+
+/* ══ STATS PAGE ══ */
+.week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.week-day {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 14px 8px; border-radius: var(--r-md);
+  background: var(--gray-50); border: 1px solid var(--gray-100);
+  cursor: default; transition: var(--tr); text-align: center;
+}
+.week-day:hover { background: var(--teal-light); border-color: var(--teal-mid); }
+.week-day.peak  { background: var(--orange-light); border-color: rgba(245,166,35,.35); }
+.week-day.good  { background: var(--teal-light); border-color: var(--teal-mid); }
+.wd-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; }
+.wd-bar-wrap {
+  width: 36px; height: 80px; background: var(--gray-100);
+  border-radius: 6px; overflow: hidden; display: flex; align-items: flex-end;
+}
+.wd-bar { width: 100%; border-radius: 6px; transition: height .65s cubic-bezier(.4,0,.2,1); }
+.week-day.peak .wd-bar { background: var(--orange); }
+.week-day.good .wd-bar { background: var(--teal); }
+.week-day:not(.peak):not(.good) .wd-bar { background: var(--navy); }
+.wd-mins    { font-size: 13px; font-weight: 700; color: var(--navy); }
+.wd-sublabel{ font-size: 10px; color: var(--text-muted); }
+
+.stats-insight-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.insight-card {
+  padding: 12px 14px; border-radius: var(--r-md);
+  border: 1px solid; display: flex; align-items: center; gap: 10px;
+}
+.insight-card.warn { background: var(--orange-light); border-color: rgba(245,166,35,.3); }
+.insight-card.ok   { background: var(--teal-light); border-color: var(--teal-mid); }
+.insight-icon { font-size: 20px; flex-shrink: 0; }
+.insight-title { font-size: 12px; font-weight: 700; }
+.insight-card.warn .insight-title { color: #b06000; }
+.insight-card.ok   .insight-title { color: var(--navy); }
+.insight-sub { font-size: 11px; margin-top: 1px; }
+.insight-card.warn .insight-sub { color: #8a4a00; }
+.insight-card.ok   .insight-sub { color: var(--teal3); }
+
+/* ══ IA CONSEILS ══ */
+.ai-card {
+  background: linear-gradient(135deg, var(--teal-light), #F5FFFE);
+  border: 1px solid var(--teal-mid); border-radius: var(--r-lg);
+}
+.ai-header {
+  padding: 14px 18px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid rgba(76,206,192,.18);
+}
+.ai-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--navy); color: var(--teal);
+  padding: 4px 12px; border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+}
+.ai-title { font-size: 14px; font-weight: 700; color: var(--navy); }
+.ai-sub   { font-size: 11px; color: var(--teal3); margin-top: 1px; }
+.ai-tip {
+  display: flex; gap: 12px; padding: 14px 18px;
+  border-bottom: 1px solid rgba(76,206,192,.1);
+  transition: var(--tr);
+}
+.ai-tip:last-child { border-bottom: none; }
+.ai-tip:hover { background: rgba(76,206,192,.06); }
+.ai-tip-icon {
+  width: 38px; height: 38px; border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 18px;
+}
+.ai-tip-icon.org  { background: var(--yellow-light); border: 1px solid var(--yellow2); }
+.ai-tip-icon.time { background: var(--teal-light); border: 1px solid var(--teal-mid); }
+.ai-tip-icon.perf { background: var(--navy-light); border: 1px solid rgba(30,30,73,.15); }
+.ai-tip-title { font-size: 12.5px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+.ai-tip-text  { font-size: 12px; color: var(--gray-700); line-height: 1.56; }
+.ai-tip-tag {
+  display: inline-block; font-size: 10px; font-weight: 600;
+  padding: 2px 8px; border-radius: 12px; margin-top: 5px;
+}
+.ai-tip-tag.org  { background: var(--yellow-light); color: #7a5c00; border: 1px solid var(--yellow2); }
+.ai-tip-tag.time { background: var(--teal-light); color: var(--teal3); border: 1px solid var(--teal-mid); }
+.ai-tip-tag.perf { background: var(--navy-light); color: var(--navy); border: 1px solid rgba(30,30,73,.15); }
+
+.mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.mini-stat {
+  text-align: center; padding: 14px 12px;
+  background: var(--white); border: 1px solid var(--gray-200);
+  border-radius: var(--r-lg); box-shadow: var(--sh-sm);
+}
+.mini-stat-num   { font-size: 22px; font-weight: 800; color: var(--navy); }
+.mini-stat-label { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+/* ══ PARAMÈTRES ══ */
+.params-section-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-muted);
+  padding: 6px 0 10px; display: flex; align-items: center; gap: 6px;
+}
+.params-section-title::after { content: ''; flex: 1; height: 1px; background: var(--gray-200); }
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 0; border-bottom: 1px solid var(--gray-100);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 13px; font-weight: 500; color: var(--text); }
+.setting-sub   { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.toggle {
+  width: 44px; height: 24px; border-radius: 12px;
+  cursor: pointer; transition: background .25s; position: relative; flex-shrink: 0;
+}
+.toggle.on  { background: var(--teal); }
+.toggle.off { background: var(--gray-300); }
+.toggle-knob {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  position: absolute; top: 3px; transition: left .25s;
+}
+.toggle.on  .toggle-knob { left: 23px; }
+.toggle.off .toggle-knob { left: 3px; }
+
+.dur-picker { display: flex; gap: 5px; }
+.dur-option {
+  padding: 5px 12px; border-radius: var(--r-md);
+  border: 1px solid var(--gray-200); background: var(--gray-50);
+  cursor: pointer; font-size: 12px; font-weight: 600; color: var(--gray-700);
+  transition: var(--tr); font-family: inherit;
+}
+.dur-option:hover  { border-color: var(--teal-mid); background: var(--teal-light); color: var(--teal3); }
+.dur-option.active { background: var(--teal); color: var(--navy); border-color: var(--teal); box-shadow: 0 2px 6px rgba(76,206,192,.35); }
+
+.slider-wrap { display: flex; align-items: center; gap: 10px; }
+.slider-val {
+  min-width: 60px; text-align: center;
+  background: var(--teal-light); color: var(--navy);
+  font-size: 12.5px; font-weight: 700;
+  padding: 4px 10px; border-radius: var(--r-md);
+  border: 1px solid var(--teal-mid);
+}
+input[type=range] {
+  -webkit-appearance: none; height: 4px; border-radius: 2px;
+  background: var(--gray-200); outline: none; cursor: pointer; width: 140px;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--teal); cursor: pointer;
+  box-shadow: 0 2px 6px rgba(76,206,192,.45);
+}
+.input-field {
+  padding: 7px 12px; border-radius: var(--r-md);
+  border: 1px solid var(--gray-200); background: var(--gray-50);
+  font-size: 13px; font-family: inherit; color: var(--text);
+  outline: none; transition: var(--tr);
+}
+.input-field:focus { border-color: var(--teal); background: var(--white); box-shadow: 0 0 0 3px rgba(76,206,192,.15); }
+
+.sms-preview {
+  background: linear-gradient(135deg, var(--teal-light), #F5FFFE);
+  border: 1px solid var(--teal-mid); border-radius: var(--r-md);
+  padding: 12px 16px; font-size: 12px; color: var(--navy);
+  line-height: 1.6; font-style: italic;
+}
+
+/* ══ TOAST ══ */
+.toast-container {
+  position: fixed; top: 20px; right: 20px;
+  display: flex; flex-direction: column; gap: 8px; z-index: 999; pointer-events: none;
+}
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--white); border-left: 4px solid var(--teal);
+  box-shadow: var(--sh-lg); padding: 12px 16px; border-radius: var(--r-md);
+  font-size: 13px; font-weight: 500; color: var(--text);
+  transform: translateX(120%); transition: transform .35s cubic-bezier(.4,0,.2,1);
+  pointer-events: auto; min-width: 260px; max-width: 340px;
+}
+.toast.show    { transform: translateX(0); }
+.toast.success { border-left-color: var(--green); }
+.toast.warn    { border-left-color: var(--orange); }
+.toast.info    { border-left-color: var(--teal); }
+.toast.navy    { border-left-color: var(--navy); }
+.toast i { font-size: 18px; flex-shrink: 0; }
+.toast.success i { color: var(--green); }
+.toast.warn    i { color: var(--orange); }
+.toast.info    i { color: var(--teal3); }
+.toast.navy    i { color: var(--navy); }
+
+/* ══ VUES ══ */
+.view { display: none; animation: fadeSlide .22s ease; }
+.view.active { display: flex; flex-direction: column; gap: 16px; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══ WIDGET FAB ══ */
+.widget-fab {
+  position: fixed; bottom: 24px; right: 24px;
+  width: 50px; height: 50px; border-radius: 50%;
+  background: var(--navy); border: 2px solid var(--teal);
+  box-shadow: 0 4px 16px rgba(30,30,73,.35);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 100; transition: var(--tr);
+}
+.widget-fab:hover { transform: scale(1.08); box-shadow: 0 6px 22px rgba(30,30,73,.45); background: var(--navy2); }
+.widget-fab i { font-size: 22px; color: var(--teal); }
+.widget-popup {
+  position: fixed; bottom: 82px; right: 24px;
+  background: var(--white); border: 1px solid var(--gray-200);
+  border-radius: var(--r-xl); box-shadow: var(--sh-lg);
+  padding: 16px; width: 220px; z-index: 100;
+  display: none; animation: popUp .2s ease;
+}
+.widget-popup.open { display: block; }
+@keyframes popUp {
+  from { opacity:0; transform: translateY(10px) scale(.96); }
+  to   { opacity:1; transform: translateY(0) scale(1); }
+}
+.widget-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.widget-brand { display: flex; align-items: center; gap: 7px; }
+.widget-brand-icon {
+  width: 26px; height: 26px; background: var(--navy); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; border: 2px solid var(--teal);
+}
+.widget-brand-icon i { font-size: 12px; color: var(--teal); }
+.widget-brand-name { font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: -.3px; }
+.widget-close { font-size: 16px; color: var(--gray-500); cursor: pointer; }
+.widget-close:hover { color: var(--text); }
+.widget-delay { font-size: 28px; font-weight: 800; color: var(--navy); text-align: center; margin: 8px 0 2px; }
+.widget-label { font-size: 10.5px; color: var(--text-muted); text-align: center; margin-bottom: 12px; }
+.w-btn {
+  width: 100%; padding: 9px; border-radius: var(--r-md);
+  font-size: 12.5px; font-weight: 700; cursor: pointer; border: none;
+  margin-bottom: 6px; font-family: inherit; transition: var(--tr);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.w-btn:last-child { margin-bottom: 0; }
+.w-btn.wt  { background: var(--teal); color: var(--navy); }
+.w-btn.wt:hover  { background: var(--teal2); }
+.w-btn.wn  { background: var(--navy-light); color: var(--navy); border: 1px solid rgba(30,30,73,.15); }
+.w-btn.wn:hover  { background: rgba(30,30,73,.12); }
+.w-btn.wd  { background: var(--red-light); color: var(--red); }
+.w-btn.wd:hover  { background: #fbd5d1; }
+
+.row { display: flex; gap: 16px; }
+.row .card { flex: 1; min-width: 0; }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Widget FAB -->
+<div class="widget-fab" onclick="toggleWidget()" title="Accès rapide Fluxio">
+  <i class="ti ti-clock-bolt"></i>
+</div>
+<div class="widget-popup" id="widgetPopup">
+  <div class="widget-head">
+    <div class="widget-brand">
+      <div class="widget-brand-icon"><i class="ti ti-clock-bolt"></i></div>
+      <span class="widget-brand-name">fluxio</span>
+    </div>
+    <span class="widget-close" onclick="toggleWidget()">✕</span>
+  </div>
+  <div class="widget-delay" id="wDelay">25 min</div>
+  <div class="widget-label">Retard estimé · Mis à jour à l'instant</div>
+  <button class="w-btn wt" onclick="patientSuivant();toggleWidget()"><i class="ti ti-arrow-right"></i> Patient suivant</button>
+  <button class="w-btn wn" onclick="sendNotif();toggleWidget()"><i class="ti ti-bell-ringing"></i> Notifier patients</button>
+  <button class="w-btn wd" onclick="urgence();toggleWidget()"><i class="ti ti-alert-triangle"></i> Urgence</button>
+</div>
+
+<div class="app">
+
+  <!-- ══════════ SIDEBAR ══════════ -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-wrap">
+        <!-- Logo Fluxio SVG exact (courbe teal + compteur navy + aiguille + croix) -->
+        <div class="logo-icon-box" style="background:transparent;padding:0;border-radius:8px;overflow:hidden"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAAIJ0lEQVR42uWYa4yU1RnHf+e878y871yXnWVBFli5iKxSNyIbQCoXDdbWIhi8NfFSGmqstZpALUZToq0VbRWTNiJqjanlQ0FqoyUlNE1qqLhYXZT1trjCwqrLrLPszO7c3vvph1moVHdd0A8mPV/ezDsnOb/znOf/f57zihkzliu+RkPyNRv/n0BCCIQQo5qrn94KIER1L0oFEKjqSykQUqCUGnpXHZ7nAwpN0756IKFJlOfjlyvV3xEdEdZBgbJdfMdDaBJphqtPIBYzkVJSqVj4flAF/qqAvMEKeipK8pKziTWfSaSxjlAqhgoC3P4i1qFeSm2HKLcfxilZDFgW27b+mubmGSxZ8kPy+QLJZJwgCD5/w6cie+UHpBbPIn3dAsyZE5BGGKtQxi1ZIAThuImZMFElm+wrHdTuPczl58zkypUXk65NsXXr39mxYze7d+8jGjU+F0of7TF5g2XSK+czcf1VBBWHyoEeCi+/x5iCR53QQMCAVHTFJMkLZxJd2MScJS2srp+OAizH4dprLyWXG2TXrlZiMfP0j0wphdA0nKM5SvsOMfjPd8g+v5doILj3kTXMu7AZ13U50tXDsWye53bs5dVXOnjre4u4fWAfdzc2MT5scsutD/Dmvg5SqdiXODIpQAFKoVwPpEQ5HiKio0fCOI7LnAuaQAj27n2LRx9dy4rLF7J9y04eat9HcvXFXD++kZoDn3DPjb+g7LqYRmTYxB4ZSAqCilP1kUiIqpROhgSwrOocKQWTJo1D0zV+tm4Vld48v3q/nfpbljL4RhfH7v4TynJR4nSMUQqCok28ZTqx2VMJKjYcN7dAnYABiEYN4nETpRQdHYd55+2DbHjgaa684dsssiMUXjvIxLlnk7yoCa9kITR5ikBCoFwfvTZOw7oVjL/9O0gjDP5ngyllFbK3t5/m5hmsXXsDsZiJa7s89fRfuH7Fxdh7O3GBWMt0hK6N6ENyOCcOyjb1qy9Br40TmZQmvXIe/mD5pN0JIbBtl0KhxOrVK9i+/WHS6RSO4/JJNsf69Y8TioSZKiIUswOYU+rRkiZ4AYjRAklBULIZ89051C5vwS9aKMel7vqFRL8xmaDiwFBtcl2PuroaNm++hw0bbqe1tZ316x8nkYji+z6LF81hXMNYkkLDLVTQ4gbSCKOCgOGIPgukqr4TPa8R5+NjCCnxyy5efwGzaSLK8xGyCuQ4Lhs3rmX+/Ga6unq4885HiUTCQwkuyQ8UsCznswsgTqF0KIWIhOh5+AWMqeOZ8rsfgFIc+emzuJ8MIGMGyg9OQLW2tpNKxXnwwWfo7s5QU5MgCAKCIKCjo4tSvkjWtoikonhHB6qq1cQQ2GhzSClkWMfN5HCO5giPS2Gc3YByqtEBCAKFYUR47LFtXHPNOvbs2U8qFQMUvu8zefIZPPnkz+nL9nNE94nVpbAO9eIXKqDJ4XiGl73QNbyBMsXXDyLCOmMun40IaSfJXQgwzarJRaPGiWPs68sTjoRYeslcntq2i/iic1COR+HfndXojtAbDQukAoWM6OT/9gZOT454y3TGLG/B7S8idK1qDUphWTblcoVSqUJfX56zzmrkmmu/xcaNa/ntg39g/0ST+tnTKL3zIYWXO9CiEZQfDAukpdMz7x02SmEdN5NHaJLEvBlEmybiHStSfusIQtcImwZj62u54opFnHvuNGzH5Zf3/5ibv38Fz2z+M1vyPUxZvZTA9ujZ+FeszkzVz0bwoS+uZQKU7THhzuXUrmjBG6zQ//yrZLfuwah4PPzIGs6fPRPX8fj4o17e3P8+z+15jewFkzjzqgUoKchs2kXflt1oCXNI8nwZIAFBgPIDxt1yKemV85DRMHZXloFXOnA7MxiuAgnlsMSdlKZ+ySxS087A7h2g9/f/oH97KzJmjBiZU2rQpCYhUPgVh+RFTdRePZ/oeY3oSRPf9fGsqlmGzDB6SMPtKzL46vtkt/yLytvdyIRxUo/9pYCkFBSLFRSKUDiEN1ghVpvAnDWZ6HmNRM4ci54wQSncXAn7UC+DbQcpv/sRuiaRX5DEpwQkpaRYLLN48Rzq6mrIZnMkUnF2vPgSUU3Hd/2q4jSJECAChVO2SdYmiSRN8gNFNCEIAoWUctimbHQ+NOQp48en2bDhJ/T15Zg7dxbz586iUrHR41H0VBRphojEDISuYaNQsQhLl32Tm25cRu7YAJblEASKYrE8qruZPlIu27bD1KkNHDlylC1bXmDBgvPJZI6xZs0NHD7cQ1vbe9x11yqe/eMObv3R1Rw8+BG+H9DZ2Q1AMhln06a7aWgYy+bN23nxxZeIxaIjRmrEm6umSQqFMtOmTWLVqqsoly2CIGD69MnoukYuN0BLy7m0vf4e3d0ZbrvtOjZt2kZtbYpQSOfmm1dSKJS4447fsG7dKmpra3Bd7/Sc+r/1Kozv+7S3d5JMRolGDdra3uWmm5Zx33238sEHH1JfP4bZs5vo6cly2WULAEU0atLV9TFTpkxg2bKFZDJ9VCoWUsoRG7SRnVoIQHDgwGFaW/ejFHR3Z9i5cw/pdA2GEeb++5+ioaGeTOYYTzyxnYaGetrbP+Do0Sw7d76MaRpMmDCWhx56hlxukFBIP32VCSHwPB/btkkkYpRKFkKAYUTI5wv4fkBNTRzfD7AsB8MIY9sO4XAI3w+IxQzy+SKe55FIxAiHQyNGZ1Q+dPw24fvBif45CBSaJgFxIkGlrMpbDBVdIar/fXqeGoVTf+FFUSmFP9TcB59yW/9/zO74nOOLHn/6p2CKX8sPVv8BlvzHcJiaYXsAAAAASUVORK5CYII=" width="36" height="36" style="display:block;object-fit:cover" alt="Fluxio"></div>
+        <span class="logo-wordmark">fluxio</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <button class="nav-item active" onclick="nav(this,'dashboard')">
+        <i class="ti ti-layout-dashboard"></i> Tableau de bord
+      </button>
+      <button class="nav-item" onclick="nav(this,'rendezvous')">
+        <i class="ti ti-calendar"></i> Rendez-vous
+      </button>
+      <button class="nav-item" onclick="nav(this,'patients')">
+        <i class="ti ti-users"></i> Patients
+      </button>
+      <button class="nav-item" onclick="nav(this,'notifications')">
+        <i class="ti ti-bell"></i> Notifications
+        <span class="nav-badge" id="navBadge">3</span>
+      </button>
+      <div class="nav-section">Analyse</div>
+      <button class="nav-item" onclick="nav(this,'statistiques')">
+        <i class="ti ti-chart-bar"></i> Statistiques & IA
+      </button>
+      <button class="nav-item" onclick="nav(this,'historique')">
+        <i class="ti ti-history"></i> Historique retards
+      </button>
+      <div class="nav-section">Configuration</div>
+      <button class="nav-item" onclick="nav(this,'parametres')">
+        <i class="ti ti-settings"></i> Paramètres
+      </button>
+      <button class="nav-item" onclick="nav(this,'integrations')">
+        <i class="ti ti-plug-connected"></i> Intégrations
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-av">MB</div>
+      <div>
+        <div class="user-name">Dr. Martin</div>
+        <div class="user-role">Médecin généraliste</div>
+      </div>
+      <i class="ti ti-chevron-down user-chevron"></i>
+    </div>
+  </nav>
+
+  <!-- ══════════ MAIN ══════════ -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="pageTitle">Tableau de bord</div>
+        <div class="topbar-sub" id="pageSub">Lundi 7 juillet 2025 · Cabinet de Médecine Générale — Dr. Martin</div>
+      </div>
+      <div class="connectors">
+        <div class="conn-badge"><div class="conn-dot on"></div>Doctolib · Outlook · Connecté</div>
+        <div class="conn-badge"><div class="conn-dot off" id="gDot"></div><span id="gLabel">Google Agenda · Non connecté</span></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline" onclick="nav(document.querySelectorAll('.nav-item')[5],'historique')"><i class="ti ti-history"></i> Historique</button>
+        <button class="btn btn-primary" onclick="syncDoctolib()"><i class="ti ti-refresh"></i> Synchroniser</button>
+      </div>
+    </header>
+
+    <div class="content" id="mainContent">
+
+      <!-- ════ PAGE 1 — TABLEAU DE BORD ════ -->
+      <div id="view-dashboard" class="view active">
+
+        <!-- KPIs -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon teal"><i class="ti ti-user-check"></i></div>
+              <div class="kpi-badge up">↑ +2</div>
+            </div>
+            <div class="kpi-num" id="kpiVus">5 / 18</div>
+            <div class="kpi-label">Patients vus aujourd'hui</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon yellow"><i class="ti ti-clock-exclamation"></i></div>
+              <div class="kpi-badge down">+3 vs hier</div>
+            </div>
+            <div class="kpi-num" id="kpiRetards">3</div>
+            <div class="kpi-label">Retards enregistrés</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon navy"><i class="ti ti-send"></i></div>
+              <div class="kpi-badge neutral">100% livrées</div>
+            </div>
+            <div class="kpi-num" id="kpiNotifs">8</div>
+            <div class="kpi-label">Notifications envoyées</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <div class="kpi-icon green"><i class="ti ti-star"></i></div>
+              <div class="kpi-badge up">↑ +4%</div>
+            </div>
+            <div class="kpi-num">4.8/5</div>
+            <div class="kpi-label">Satisfaction patients</div>
+          </div>
+        </div>
+
+        <!-- Prochains patients + Actions -->
+        <div class="row">
+          <div class="card" style="flex:2">
+            <div class="card-header">
+              <span class="card-title"><i class="ti ti-users"></i> Prochains patients</span>
+              <span class="section-link" onclick="nav(document.querySelectorAll('.nav-item')[1],'rendezvous')">Planning complet →</span>
+            </div>
+            <div class="patients-list">
+              <div class="patient-row current">
+                <div class="p-av navy">LB</div>
+                <div class="p-info">
+                  <div class="p-name">Lefebvre Bernard</div>
+                  <div class="p-type">Consultation générale · 20 min</div>
+                  <div class="p-meta">
+                    <span><i class="ti ti-clock"></i> Depuis 10:08</span>
+                    <span><i class="ti ti-stethoscope"></i> En consultation</span>
+                  </div>
+                </div>
+                <div class="p-status"><div class="status-pill sp-encours"><div class="sp-dot"></div>En cours</div></div>
+                <div class="p-time">10:00</div>
+              </div>
+              <div class="patient-row">
+                <div class="p-av teal">CR</div>
+                <div class="p-info">
+                  <div class="p-name">Chopin René</div>
+                  <div class="p-type">Renouvellement ordonnance · 15 min</div>
+                  <div class="p-meta">
+                    <span><i class="ti ti-clock"></i> Prévu 10:20</span>
+                    <span><i class="ti ti-route"></i> En chemin</span>
+                  </div>
+                </div>
+                <div class="p-status"><div class="status-pill sp-attente"><div class="sp-dot"></div>En attente</div></div>
+                <div class="p-time">10:20</div>
+              </div>
+              <div class="patient-row">
+                <div class="p-av yellow">DM</div>
+                <div class="p-info">
+                  <div class="p-name">Dubois Marie</div>
+                  <div class="p-type">Suivi tension artérielle · 20 min</div>
+                  <div class="p-meta">
+                    <span><i class="ti ti-clock"></i> Prévu 10:40</span>
+                    <span><i class="ti ti-home"></i> Chez elle</span>
+                  </div>
+                </div>
+                <div class="p-status"><div class="status-pill sp-attente"><div class="sp-dot"></div>En attente</div></div>
+                <div class="p-time">10:40</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
+            <div class="notif-quick">
+              <div class="notif-quick-icon"><i class="ti ti-send"></i></div>
+              <div>
+                <div class="notif-quick-title">Notifier les patients suivants</div>
+                <div class="notif-quick-sub">Retard de 25 min · 4 patients concernés</div>
+                <div class="notif-sent" id="notifSent"><i class="ti ti-circle-check"></i> Envoyé à 4 patients !</div>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="sendNotif()">
+              <i class="ti ti-bell-ringing"></i> Envoyer la notification
+            </button>
+            <button class="btn btn-navy" style="width:100%;justify-content:center" onclick="patientSuivant()">
+              <i class="ti ti-arrow-right"></i> Patient suivant
+            </button>
+            <button class="btn btn-danger" style="width:100%;justify-content:center" onclick="urgence()">
+              <i class="ti ti-alert-triangle"></i> Déclarer une urgence
+            </button>
+            <button class="btn btn-yellow" style="width:100%;justify-content:center" onclick="showToast('⏸ Planning mis en pause — patients notifiés','warn','ti-player-pause')">
+              <i class="ti ti-player-pause"></i> Mettre en pause
+            </button>
+          </div>
+        </div>
+
+        <!-- Planning du jour -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-calendar"></i> Planning du jour</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-primary btn-sm">Aujourd'hui</button>
+              <button class="btn btn-ghost btn-sm">Semaine</button>
+            </div>
+          </div>
+          <div>
+            <div class="planning-row">
+              <div class="p-time-col">08:30</div>
+              <div class="pl-dot done"></div>
+              <div class="p-av gray" style="width:28px;height:28px;font-size:9px;flex-shrink:0">TG</div>
+              <div class="p-plan-info"><div class="p-plan-name">Terrasse Guillaume</div><div class="p-plan-act">Bilan annuel</div></div>
+              <div class="delay-tag dt-none">—</div>
+              <div class="status-pill sp-done" style="flex-shrink:0"><div class="sp-dot"></div>Terminé</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-time-col">09:00</div>
+              <div class="pl-dot done"></div>
+              <div class="p-av gray" style="width:28px;height:28px;font-size:9px;flex-shrink:0">NP</div>
+              <div class="p-plan-info"><div class="p-plan-name">Normand Pauline</div></div>
+              <div class="delay-tag dt-none">—</div>
+              <div class="status-pill sp-done" style="flex-shrink:0"><div class="sp-dot"></div>Terminé</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-time-col">09:30</div>
+              <div class="pl-dot done"></div>
+              <div class="p-av gray" style="width:28px;height:28px;font-size:9px;flex-shrink:0">FA</div>
+              <div class="p-plan-info"><div class="p-plan-name">Ferrand Alain</div><div class="p-plan-act">Suivi diabète type 2</div></div>
+              <div class="delay-tag dt-orange">+8 min</div>
+              <div class="status-pill sp-done" style="flex-shrink:0"><div class="sp-dot"></div>Terminé</div>
+            </div>
+            <div class="planning-row active-row">
+              <div class="p-time-col now">10:00</div>
+              <div class="pl-dot current"></div>
+              <div class="p-av navy" style="width:28px;height:28px;font-size:9px;flex-shrink:0">LB</div>
+              <div class="p-plan-info"><div class="p-plan-name">Lefebvre Bernard</div></div>
+              <div class="delay-tag dt-orange">+25 min</div>
+              <div class="status-pill sp-encours" style="flex-shrink:0"><div class="sp-dot"></div>En cours</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-time-col">10:20</div>
+              <div class="pl-dot upcoming"></div>
+              <div class="p-av teal" style="width:28px;height:28px;font-size:9px;flex-shrink:0">CR</div>
+              <div class="p-plan-info"><div class="p-plan-name">Chopin René</div></div>
+              <div class="delay-tag dt-orange">+25 min</div>
+              <div class="status-pill sp-attente" style="flex-shrink:0"><div class="sp-dot"></div>En attente</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-time-col">10:40</div>
+              <div class="pl-dot upcoming"></div>
+              <div class="p-av yellow" style="width:28px;height:28px;font-size:9px;flex-shrink:0">DM</div>
+              <div class="p-plan-info"><div class="p-plan-name">Dubois Marie</div></div>
+              <div class="delay-tag dt-orange">+25 min</div>
+              <div class="status-pill sp-attente" style="flex-shrink:0"><div class="sp-dot"></div>En attente</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-time-col">11:00</div>
+              <div class="pl-dot upcoming"></div>
+              <div class="p-av gray" style="width:28px;height:28px;font-size:9px;flex-shrink:0">VL</div>
+              <div class="p-plan-info"><div class="p-plan-name">Vallet Lucie</div></div>
+              <div class="delay-tag dt-orange">+25 min</div>
+              <div class="status-pill sp-attente" style="flex-shrink:0"><div class="sp-dot"></div>En attente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ PAGE 2 — RENDEZ-VOUS ════ -->
+      <div id="view-rendezvous" class="view">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-calendar"></i> Planning de la semaine</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-outline btn-sm">← Préc.</button>
+              <button class="btn btn-primary btn-sm">7 – 11 juillet 2025</button>
+              <button class="btn btn-outline btn-sm">Suiv. →</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div style="display:grid;grid-template-columns:60px repeat(5,1fr);gap:1px;background:var(--gray-100);border-radius:var(--r-md);overflow:hidden">
+              <div style="background:var(--gray-50);padding:8px"></div>
+              <div style="background:var(--teal-light);padding:8px;text-align:center;font-size:12px;font-weight:700;color:var(--navy)">Lun 7</div>
+              <div style="background:var(--gray-50);padding:8px;text-align:center;font-size:12px;font-weight:600;color:var(--gray-700)">Mar 8</div>
+              <div style="background:var(--gray-50);padding:8px;text-align:center;font-size:12px;font-weight:600;color:var(--gray-700)">Mer 9</div>
+              <div style="background:var(--gray-50);padding:8px;text-align:center;font-size:12px;font-weight:600;color:var(--gray-700)">Jeu 10</div>
+              <div style="background:var(--gray-50);padding:8px;text-align:center;font-size:12px;font-weight:600;color:var(--gray-700)">Ven 11</div>
+              <div style="background:var(--white);padding:8px;font-size:11px;color:var(--text-muted);font-weight:600">09:00</div>
+              <div style="background:var(--white);padding:5px"><div style="background:var(--teal-light);border-left:3px solid var(--teal);border-radius:4px;padding:4px 6px;font-size:10px;color:var(--navy);font-weight:600">Lefebvre B.<br><span style="opacity:.7">Consultation</span></div></div>
+              <div style="background:var(--white);padding:5px"><div style="background:var(--orange-light);border-left:3px solid var(--orange);border-radius:4px;padding:4px 6px;font-size:10px;color:var(--navy);font-weight:600">Simon C.<br><span style="opacity:.7">Urgence</span></div></div>
+              <div style="background:var(--white);padding:5px"></div>
+              <div style="background:var(--white);padding:5px"><div style="background:var(--navy-light);border-left:3px solid var(--navy);border-radius:4px;padding:4px 6px;font-size:10px;color:var(--navy);font-weight:600">Petit A.<br><span style="opacity:.7">Bilan</span></div></div>
+              <div style="background:var(--white);padding:5px"></div>
+              <div style="background:var(--white);padding:8px;font-size:11px;color:var(--text-muted);font-weight:600">10:00</div>
+              <div style="background:var(--teal-light);padding:5px"><div style="background:rgba(255,255,255,.8);border-left:3px solid var(--teal);border-radius:4px;padding:4px 6px;font-size:10px;color:var(--navy);font-weight:600">Chopin R.<br><span style="opacity:.7">Ordonnance</span></div></div>
+              <div style="background:var(--white);padding:5px"></div>
+              <div style="background:var(--white);padding:5px"><div style="background:var(--green-light);border-left:3px solid var(--green);border-radius:4px;padding:4px 6px;font-size:10px;color:var(--navy);font-weight:600">Fontaine E.<br><span style="opacity:.7">Suivi</span></div></div>
+              <div style="background:var(--white);padding:5px"><div style="background:var(--yellow-light);border-left:3px solid var(--yellow2);border-radius:4px;padding:4px 6px;font-size:10px;color:var(--navy);font-weight:600">Moreau C.<br><span style="opacity:.7">Diabète</span></div></div>
+              <div style="background:var(--white);padding:5px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ PAGE 3 — PATIENTS ════ -->
+      <div id="view-patients" class="view">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-users"></i> Mes patients</span>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Formulaire nouveau patient ouvert','info','ti-user-plus')"><i class="ti ti-plus"></i> Ajouter</button>
+          </div>
+          <div class="card-body" style="padding-bottom:0">
+            <input class="input-field" style="width:100%;margin-bottom:12px" placeholder="🔍  Rechercher un patient...">
+          </div>
+          <div>
+            <div class="planning-row" onclick="showToast('Fiche de Lefebvre Bernard ouverte','info','ti-user')" style="cursor:pointer">
+              <div class="p-av navy" style="width:34px;height:34px;font-size:11px">LB</div>
+              <div class="p-plan-info"><div class="p-plan-name">Lefebvre Bernard</div><div class="p-plan-act">Consultation générale · Prochain RDV 07/07</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>En consultation</div>
+            </div>
+            <div class="planning-row" onclick="showToast('Fiche de Chopin René ouverte','info','ti-user')" style="cursor:pointer">
+              <div class="p-av teal" style="width:34px;height:34px;font-size:11px">CR</div>
+              <div class="p-plan-info"><div class="p-plan-name">Chopin René</div><div class="p-plan-act">Ordonnance · Prochain RDV 07/07</div></div>
+              <div class="status-pill sp-attente"><div class="sp-dot"></div>En attente</div>
+            </div>
+            <div class="planning-row" onclick="showToast('Fiche de Dubois Marie ouverte','info','ti-user')" style="cursor:pointer">
+              <div class="p-av yellow" style="width:34px;height:34px;font-size:11px">DM</div>
+              <div class="p-plan-info"><div class="p-plan-name">Dubois Marie</div><div class="p-plan-act">Suivi tension · Prochain RDV 07/07</div></div>
+              <div class="status-pill sp-attente"><div class="sp-dot"></div>En attente</div>
+            </div>
+            <div class="planning-row" onclick="showToast('Fiche de Ferrand Alain ouverte','info','ti-user')" style="cursor:pointer">
+              <div class="p-av gray" style="width:34px;height:34px;font-size:11px">FA</div>
+              <div class="p-plan-info"><div class="p-plan-name">Ferrand Alain</div><div class="p-plan-act">Suivi diabète type 2 · Prochain RDV 14/07</div></div>
+              <div class="status-pill sp-done"><div class="sp-dot"></div>Vu aujourd'hui</div>
+            </div>
+            <div class="planning-row" onclick="showToast('Fiche de Vallet Lucie ouverte','info','ti-user')" style="cursor:pointer">
+              <div class="p-av gray" style="width:34px;height:34px;font-size:11px">VL</div>
+              <div class="p-plan-info"><div class="p-plan-name">Vallet Lucie</div><div class="p-plan-act">Pédiatrique · Prochain RDV 07/07</div></div>
+              <div class="status-pill sp-attente"><div class="sp-dot"></div>En attente</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ PAGE 4 — NOTIFICATIONS ════ -->
+      <div id="view-notifications" class="view">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-bell"></i> Historique des notifications</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-outline btn-sm">← Préc.</button>
+              <button class="btn btn-primary btn-sm">Juillet 2025</button>
+              <button class="btn btn-outline btn-sm">Suiv. →</button>
+            </div>
+          </div>
+          <div>
+            <!-- Jour : Lundi 7 juillet -->
+            <div style="padding:8px 18px 4px;background:var(--gray-50);border-bottom:1px solid var(--gray-200);font-size:11px;font-weight:700;color:var(--navy);letter-spacing:.04em;text-transform:uppercase">
+              Lundi 7 juillet 2025
+              <span style="font-weight:400;color:var(--text-muted);margin-left:8px;text-transform:none">4 notifications</span>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Lefebvre Bernard <span class="delay-tag dt-orange" style="margin-left:4px">+25 min</span></div><div class="p-plan-act">SMS + Push · 10h02</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Chopin René <span class="delay-tag dt-orange" style="margin-left:4px">+25 min</span></div><div class="p-plan-act">SMS + Push · 10h02</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Dubois Marie <span class="delay-tag dt-orange" style="margin-left:4px">+25 min</span></div><div class="p-plan-act">SMS + Push · 10h02</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Vallet Lucie <span class="delay-tag dt-orange" style="margin-left:4px">+20 min</span></div><div class="p-plan-act">Push uniquement · 10h45</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+
+            <!-- Jour : Vendredi 4 juillet -->
+            <div style="padding:8px 18px 4px;background:var(--gray-50);border-top:1px solid var(--gray-200);border-bottom:1px solid var(--gray-200);font-size:11px;font-weight:700;color:var(--navy);letter-spacing:.04em;text-transform:uppercase">
+              Vendredi 4 juillet 2025
+              <span style="font-weight:400;color:var(--text-muted);margin-left:8px;text-transform:none">3 notifications</span>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Vallet Lucie <span class="delay-tag dt-orange" style="margin-left:4px">+30 min</span></div><div class="p-plan-act">SMS + Push · 11h12</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Ferrand Alain <span class="delay-tag dt-orange" style="margin-left:4px">+15 min</span></div><div class="p-plan-act">Push uniquement · 09h22</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Martin Sophie <span class="delay-tag" style="margin-left:4px;background:var(--red-light);color:var(--red)">+40 min</span></div><div class="p-plan-act">SMS + Push · 14h05</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+
+            <!-- Jour : Jeudi 3 juillet -->
+            <div style="padding:8px 18px 4px;background:var(--gray-50);border-top:1px solid var(--gray-200);border-bottom:1px solid var(--gray-200);font-size:11px;font-weight:700;color:var(--navy);letter-spacing:.04em;text-transform:uppercase">
+              Jeudi 3 juillet 2025
+              <span style="font-weight:400;color:var(--text-muted);margin-left:8px;text-transform:none">2 notifications</span>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Simon Carole <span class="delay-tag" style="margin-left:4px;background:var(--red-light);color:var(--red)">+35 min</span></div><div class="p-plan-act">SMS + Push · 14h35</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+            <div class="planning-row">
+              <div class="p-av teal" style="width:28px;height:28px;font-size:10px"><i class="ti ti-clock" style="font-size:13px"></i></div>
+              <div class="p-plan-info"><div class="p-plan-name">Retard notifié — Chopin René <span class="delay-tag dt-orange" style="margin-left:4px">+18 min</span></div><div class="p-plan-act">Push uniquement · 09h55</div></div>
+              <div class="status-pill sp-encours"><div class="sp-dot"></div>Envoyée</div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center;padding-bottom:12px">
+          <button class="btn btn-primary btn-lg" onclick="sendNotif()"><i class="ti ti-bell-ringing"></i> Envoyer une notification maintenant</button>
+        </div>
+      </div>
+
+      <!-- ════ PAGE 5 — STATISTIQUES & IA ════ -->
+      <div id="view-statistiques" class="view">
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="mini-stat-num" style="color:var(--navy)">+26 min</div><div class="mini-stat-label">Retard moyen cette semaine</div></div>
+          <div class="mini-stat"><div class="mini-stat-num" style="color:var(--teal3)">87%</div><div class="mini-stat-label">Patients notifiés à temps</div></div>
+          <div class="mini-stat"><div class="mini-stat-num" style="color:var(--navy)">4.8 / 5</div><div class="mini-stat-label">Score satisfaction patient</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-chart-bar"></i> Analyse de la semaine — Retards par jour</span>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-primary btn-sm">Cette semaine</button>
+              <button class="btn btn-ghost btn-sm">Mois</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="week-grid" id="weekGrid"></div>
+            <div class="stats-insight-row">
+              <div class="insight-card warn">
+                <span class="insight-icon">⚠️</span>
+                <div>
+                  <div class="insight-title">Pic de retard : Mardi après-midi</div>
+                  <div class="insight-sub">+38 min en moyenne · 4 semaines consécutives</div>
+                </div>
+              </div>
+              <div class="insight-card ok">
+                <span class="insight-icon">✅</span>
+                <div>
+                  <div class="insight-title">Lundi matin : flux optimal</div>
+                  <div class="insight-sub">Moins de 8 min de retard en moyenne</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-card">
+          <div class="ai-header">
+            <div class="ai-badge"><i class="ti ti-brain" style="font-size:13px"></i> IA Fluxio</div>
+            <div>
+              <div class="ai-title">Conseils personnalisés pour votre cabinet</div>
+              <div class="ai-sub">Générés à partir de l'analyse de vos 4 dernières semaines</div>
+            </div>
+          </div>
+          <div class="ai-tip">
+            <div class="ai-tip-icon org"><span style="font-size:18px">💡</span></div>
+            <div>
+              <div class="ai-tip-title">Conseil Organisation</div>
+              <div class="ai-tip-text">Vos consultations du <strong>mardi après-midi</strong> dépassent de <strong>12% le temps prévu</strong>. Nous vous suggérons d'insérer un <strong>créneau tampon de 15 minutes à 15h30</strong> pour absorber ce décalage chronique et éviter l'effet de cascade.</div>
+              <div class="ai-tip-tag org">Organisation · Priorité haute</div>
+            </div>
+          </div>
+          <div class="ai-tip">
+            <div class="ai-tip-icon time"><span style="font-size:18px">⏱️</span></div>
+            <div>
+              <div class="ai-tip-title">Conseil Rythme</div>
+              <div class="ai-tip-text">Les <strong>lundis matins sont fluides</strong> avec moins de 8 min de retard en moyenne. Profitez-en pour y planifier vos <strong>rendez-vous complexes</strong> (nouveaux patients, bilans longs) et sécuriser le début de semaine.</div>
+              <div class="ai-tip-tag time">Planification · Opportunité</div>
+            </div>
+          </div>
+          <div class="ai-tip">
+            <div class="ai-tip-icon perf"><span style="font-size:18px">📈</span></div>
+            <div>
+              <div class="ai-tip-title">Conseil Performance</div>
+              <div class="ai-tip-text">Vos retards atteignent en moyenne <strong>28 min le mardi</strong> et <strong>22 min le jeudi</strong>. En déclenchant les notifications dès <strong>15 min de retard</strong>, le temps d'attente perçu baisserait de <strong>~45%</strong>. Actuellement vos patients apprennent le retard en arrivant en salle d'attente.</div>
+              <div class="ai-tip-tag perf">Performance · Quick win</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ PAGE 6 — HISTORIQUE ════ -->
+      <div id="view-historique" class="view">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-history"></i> Historique des retards</span>
+          </div>
+          <div>
+            <div style="display:grid;grid-template-columns:70px 1fr 80px 80px 90px;gap:0;background:var(--gray-50);padding:10px 18px;border-bottom:1px solid var(--gray-200)">
+              <span style="font-size:11px;font-weight:700;color:var(--text-muted)">Date</span>
+              <span style="font-size:11px;font-weight:700;color:var(--text-muted)">Patient</span>
+              <span style="font-size:11px;font-weight:700;color:var(--text-muted)">Retard</span>
+              <span style="font-size:11px;font-weight:700;color:var(--text-muted)">Notifié</span>
+              <span style="font-size:11px;font-weight:700;color:var(--text-muted)">Heure réelle</span>
+            </div>
+            <div class="planning-row"><div style="width:70px;font-size:12px;color:var(--text-muted)">07/07</div><div class="p-plan-info"><div class="p-plan-name">Lefebvre Bernard</div></div><div style="width:80px"><span class="delay-tag dt-orange">+25 min</span></div><div style="width:80px"><span class="status-pill sp-encours"><div class="sp-dot"></div>Oui</span></div><div style="width:90px;font-size:12px;font-weight:600">10:25</div></div>
+            <div class="planning-row"><div style="width:70px;font-size:12px;color:var(--text-muted)">07/07</div><div class="p-plan-info"><div class="p-plan-name">Ferrand Alain</div><div class="p-plan-act">Suivi diabète</div></div><div style="width:80px"><span class="delay-tag dt-orange">+8 min</span></div><div style="width:80px"><span class="status-pill sp-encours"><div class="sp-dot"></div>Oui</span></div><div style="width:90px;font-size:12px;font-weight:600">09:38</div></div>
+            <div class="planning-row"><div style="width:70px;font-size:12px;color:var(--text-muted)">05/07</div><div class="p-plan-info"><div class="p-plan-name">Simon Carole</div><div class="p-plan-act">Urgence</div></div><div style="width:80px"><span class="delay-tag" style="background:var(--red-light);color:var(--red)">+35 min</span></div><div style="width:80px"><span class="status-pill sp-encours"><div class="sp-dot"></div>Oui</span></div><div style="width:90px;font-size:12px;font-weight:600">14:35</div></div>
+            <div class="planning-row"><div style="width:70px;font-size:12px;color:var(--text-muted)">04/07</div><div class="p-plan-info"><div class="p-plan-name">Vallet Lucie</div></div><div style="width:80px"><span class="delay-tag dt-orange">+12 min</span></div><div style="width:80px"><span class="status-pill sp-encours"><div class="sp-dot"></div>Oui</span></div><div style="width:90px;font-size:12px;font-weight:600">11:12</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ════ PAGE 7 — PARAMÈTRES ════ -->
+      <div id="view-parametres" class="view">
+        <div class="row">
+          <div class="card" style="flex:1">
+            <div class="card-header"><span class="card-title"><i class="ti ti-stethoscope"></i> Configuration du cabinet</span></div>
+            <div class="card-body">
+              <div class="params-section-title">Praticien</div>
+              <div class="setting-row">
+                <div><div class="setting-label">Nom du médecin</div><div class="setting-sub">Affiché sur les notifications patients</div></div>
+                <input class="input-field" value="Dr. Martin" style="width:160px">
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Spécialité</div></div>
+                <input class="input-field" value="Médecin généraliste" style="width:180px">
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Durée de consultation de référence</div><div class="setting-sub">Durée par défaut d'un rendez-vous</div></div>
+                <div class="dur-picker">
+                  <button class="dur-option" onclick="selectDur(this)">10 min</button>
+                  <button class="dur-option" onclick="selectDur(this)">15 min</button>
+                  <button class="dur-option active" onclick="selectDur(this)">20 min</button>
+                  <button class="dur-option" onclick="selectDur(this)">30 min</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="flex:1">
+            <div class="card-header"><span class="card-title"><i class="ti ti-bell"></i> Alertes & Notifications</span></div>
+            <div class="card-body">
+              <div class="params-section-title">Déclenchement automatique</div>
+              <div class="setting-row">
+                <div><div class="setting-label">Seuil SMS automatique</div><div class="setting-sub">Envoie une notif dès X min de retard</div></div>
+                <div class="slider-wrap">
+                  <input type="range" min="5" max="45" value="15" step="5" id="smsSlider" oninput="updateSlider(this,'smsVal')">
+                  <div class="slider-val" id="smsVal">15 min</div>
+                </div>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Notifications SMS</div></div>
+                <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Notifications Push (app Fluxio Patient)</div></div>
+                <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Récapitulatif journalier par email</div></div>
+                <div class="toggle off" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+              </div>
+              <div class="setting-row">
+                <div><div class="setting-label">Widget flottant visible en permanence</div></div>
+                <div class="toggle on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+              </div>
+              <div class="params-section-title" style="margin-top:10px">Aperçu du SMS envoyé</div>
+              <div class="sms-preview" id="smsPreview">
+                "Bonjour, le Dr. Martin vous informe d'un retard estimé de <strong>15 minutes</strong> pour votre rendez-vous de ce jour. Merci de votre compréhension. — Fluxio"
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button class="btn btn-ghost" onclick="showToast('Modifications annulées','warn','ti-x')">Annuler</button>
+          <button class="btn btn-primary btn-lg" onclick="showToast('✅ Paramètres sauvegardés avec succès','success','ti-circle-check')"><i class="ti ti-device-floppy"></i> Enregistrer les modifications</button>
+        </div>
+      </div>
+
+      <!-- ════ PAGE 8 — INTÉGRATIONS ════ -->
+      <div id="view-integrations" class="view">
+        <div class="card">
+          <div class="card-header"><span class="card-title"><i class="ti ti-plug-connected"></i> Intégrations & Connexions</span></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid rgba(46,204,113,.3);border-radius:var(--r-md);background:var(--green-light)">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <div style="width:36px;height:36px;background:#e8f4fd;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#1565c0">D</div>
+                  <div><div style="font-weight:600;font-size:13px">Doctolib</div><div style="font-size:11px;color:var(--green)">Connecté · Synchro il y a 4h</div></div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="showToast('🔄 Resynchronisation Doctolib...','info','ti-refresh')"><i class="ti ti-refresh"></i> Resync</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid var(--gray-200);border-radius:var(--r-md)" id="gRow">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <div style="width:36px;height:36px;background:#f3f4f6;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#ea4335">G</div>
+                  <div><div style="font-weight:600;font-size:13px">Google Agenda</div><div style="font-size:11px;color:var(--text-muted)" id="gIntegStatus">Non connecté</div></div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="connectGoogle()"><i class="ti ti-link"></i> Connecter</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid var(--gray-200);border-radius:var(--r-md)">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <div style="width:36px;height:36px;background:#f0f4ff;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#3f51b5">M</div>
+                  <div><div style="font-weight:600;font-size:13px">Maïa</div><div style="font-size:11px;color:var(--text-muted)">Non connecté</div></div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="showToast('Connexion Maïa...','info','ti-link')"><i class="ti ti-link"></i> Connecter</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+/* ══ NAVIGATION ══ */
+const titles = {
+  dashboard:      ['Tableau de bord',       'Vue en temps réel · Lundi 7 juillet 2025 · Dr. Martin, Médecin généraliste'],
+  rendezvous:     ['Rendez-vous',            'Planning de la semaine du 7 au 11 juillet 2025'],
+  patients:       ['Mes patients',           'Suivi et gestion · Cabinet de médecine générale'],
+  notifications:  ['Notifications',          'Alertes et envois du jour'],
+  statistiques:   ['Statistiques & Conseils IA', 'Analyse des 4 dernières semaines'],
+  historique:     ['Historique des retards', 'Retards et notifications passées'],
+  parametres:     ['Paramètres',             'Configuration du cabinet et des alertes'],
+  integrations:   ['Intégrations',           'Connexions aux outils tiers'],
+};
+
+function nav(el, page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const v = document.getElementById('view-' + page);
+  if (v) v.classList.add('active');
+  const t = titles[page] || [page, ''];
+  document.getElementById('pageTitle').textContent = t[0];
+  document.getElementById('pageSub').textContent   = t[1];
+  if (page === 'notifications') document.getElementById('navBadge').style.display = 'none';
+  if (page === 'statistiques')  setTimeout(buildWeekChart, 80);
+}
+
+/* ══ TOAST ══ */
+let toastId = 0;
+function showToast(msg, type = 'info', icon = 'ti-info-circle') {
+  const c = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<i class="ti ${icon}"></i><span>${msg}</span>`;
+  c.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 400); }, 3000);
+}
+
+/* ══ RETARD ══ */
+let currentDelay = 25;
+function adjustDelay(delta) {
+  currentDelay = delta === -999 ? 0 : Math.max(0, currentDelay + delta);
+  updateDelayUI();
+  const msg = currentDelay === 0
+    ? '✅ Cabinet à l\'heure — patients notifiés !'
+    : delta > 0
+      ? `⏱️ Retard ajusté à +${currentDelay} min — patients notifiés`
+      : `✅ Retard réduit à +${currentDelay} min`;
+  showToast(msg,
+    currentDelay === 0 ? 'success' : currentDelay >= 30 ? 'warn' : 'info',
+    currentDelay === 0 ? 'ti-circle-check' : 'ti-clock-exclamation');
+}
+function updateDelayUI() {
+  document.getElementById('delayNum').textContent = currentDelay;
+  const wDelay = document.getElementById('wDelay');
+  if (wDelay) wDelay.textContent = currentDelay + ' min';
+  const b = document.getElementById('delayBanner');
+  const t = document.getElementById('delayTitle');
+  const s = document.getElementById('delaySub');
+  if (currentDelay === 0) {
+    b.className = 'delay-banner ok';
+    t.textContent = 'Cabinet à l\'heure — tout est fluide ✓';
+    s.textContent = 'Aucun retard signalé · Mis à jour à l\'instant';
+  } else if (currentDelay <= 15) {
+    b.className = 'delay-banner warn';
+    t.textContent = `Retard estimé : ${currentDelay} minutes`;
+    s.textContent = 'Les patients suivants ont été notifiés automatiquement · Mis à jour à l\'instant';
+  } else {
+    b.className = 'delay-banner alert';
+    t.textContent = `⚠️ Retard important : ${currentDelay} minutes`;
+    s.textContent = 'Notification urgente envoyée aux patients · Mis à jour à l\'instant';
+  }
+}
+
+/* ══ ACTIONS ══ */
+let patientsVus = 5;
+function patientSuivant() {
+  if (patientsVus < 18) {
+    patientsVus++;
+    const k = document.getElementById('kpiVus');
+    if (k) k.textContent = patientsVus + ' / 18';
+    showToast(`✅ Patient suivant — ${patientsVus}/18 vus aujourd'hui`, 'success', 'ti-user-check');
+  } else {
+    showToast('Tous les patients de la journée ont été vus !', 'success', 'ti-confetti');
+  }
+}
+function sendNotif() {
+  const s = document.getElementById('notifSent');
+  if (s) { s.classList.add('show'); setTimeout(() => s.classList.remove('show'), 4000); }
+  const k = document.getElementById('kpiNotifs');
+  if (k) k.textContent = parseInt(k.textContent) + 4;
+  showToast('📲 Notification envoyée à 4 patients avec succès !', 'success', 'ti-circle-check');
+}
+function urgence() {
+  const d = prompt('Déclarer une urgence — délai estimé (minutes) :', '30');
+  if (d && !isNaN(d) && parseInt(d) > 0) {
+    currentDelay = Math.max(currentDelay, parseInt(d));
+    updateDelayUI();
+    const k = document.getElementById('kpiRetards');
+    if (k) k.textContent = parseInt(k.textContent) + 1;
+    showToast(`🚨 Urgence déclarée : +${d} min — tous les patients notifiés`, 'warn', 'ti-alert-triangle');
+  }
+}
+function syncDoctolib() {
+  showToast('🔄 Synchronisation Doctolib...', 'info', 'ti-refresh');
+  setTimeout(() => showToast('✅ Doctolib synchronisé avec succès', 'success', 'ti-circle-check'), 1500);
+}
+function toggleWidget() { document.getElementById('widgetPopup').classList.toggle('open'); }
+
+/* ══ PARAMÈTRES ══ */
+function toggleSwitch(el) {
+  el.classList.toggle('on'); el.classList.toggle('off');
+  const lbl = el.closest('.setting-row').querySelector('.setting-label').textContent;
+  showToast(`Paramètre ${el.classList.contains('on') ? 'activé' : 'désactivé'} : ${lbl.substring(0,28)}…`, 'info', 'ti-toggle-right');
+}
+function selectDur(el) {
+  document.querySelectorAll('.dur-option').forEach(o => o.classList.remove('active'));
+  el.classList.add('active');
+  showToast(`Durée de consultation : ${el.textContent}`, 'info', 'ti-clock');
+}
+function updateSlider(el, outId) {
+  const out = document.getElementById(outId);
+  if (out) out.textContent = el.value + ' min';
+  const p = document.getElementById('smsPreview');
+  if (p) p.innerHTML = `"Bonjour, le Dr. Martin vous informe d'un retard estimé de <strong>${el.value} minutes</strong> pour votre rendez-vous de ce jour. Merci de votre compréhension. — Fluxio"`;
+}
+function connectGoogle() {
+  const row = document.getElementById('gRow');
+  document.getElementById('gIntegStatus').textContent = 'Connecté · Agenda synchronisé';
+  document.getElementById('gIntegStatus').style.color = 'var(--green)';
+  document.getElementById('gDot').className = 'conn-dot on';
+  document.getElementById('gLabel').textContent = 'Google Agenda · Connecté';
+  row.style.cssText += ';border-color:rgba(46,204,113,.3);background:var(--green-light)';
+  showToast('✅ Google Agenda connecté avec succès !', 'success', 'ti-circle-check');
+}
+
+/* ══ GRAPHIQUE SEMAINE ══ */
+const weekData = [
+  { day:'LUN', mins:4,  type:'good' },
+  { day:'MAR', mins:32, type:'peak' },
+  { day:'MER', mins:18, type:'' },
+  { day:'JEU', mins:25, type:'' },
+  { day:'VEN', mins:12, type:'' },
+];
+function buildWeekChart() {
+  const g = document.getElementById('weekGrid');
+  if (!g) return;
+  const max = Math.max(...weekData.map(d => d.mins));
+  g.innerHTML = '';
+  weekData.forEach(d => {
+    const pct = Math.round((d.mins / max) * 80);
+    const el = document.createElement('div');
+    el.className = 'week-day' + (d.type ? ' ' + d.type : '');
+    el.innerHTML = `
+      <div class="wd-label">${d.day}</div>
+      <div class="wd-bar-wrap"><div class="wd-bar" style="height:0" data-h="${pct}%"></div></div>
+      <div class="wd-mins">${d.mins} min</div>
+      <div class="wd-sublabel">retard moyen</div>`;
+    g.appendChild(el);
+  });
+  setTimeout(() => {
+    g.querySelectorAll('.wd-bar').forEach(b => { b.style.height = b.dataset.h; });
+  }, 120);
+}
+setTimeout(buildWeekChart, 300);
+</script>
+</body>
+</html>
